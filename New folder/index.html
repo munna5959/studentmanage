@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Learn Easy Academy – Payment Portal</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════ LOGIN SCREEN ══════════════════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">📚</div>
+      <h1>Learn Easy Academy</h1>
+      <p>Student Payment Portal</p>
+    </div>
+    <div class="login-tabs">
+      <div class="login-tab active" id="tabAdmin" onclick="switchLoginTab('admin')">Admin</div>
+      <div class="login-tab" id="tabStudent" onclick="switchLoginTab('student')">Student</div>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="adminLoginForm">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="adminUser" placeholder="admin" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="adminPass" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn btn-primary full-width" onclick="loginAdmin()">Login as Admin</button>
+    </div>
+
+    <!-- Student Login -->
+    <div id="studentLoginForm" style="display:none;">
+      <div class="form-group">
+        <label>Student ID</label>
+        <input type="text" id="stuLoginId" placeholder="e.g. STU001" />
+      </div>
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="text" id="stuLoginMobile" placeholder="e.g. 01712345678" />
+      </div>
+      <button class="btn btn-primary full-width" onclick="loginStudent()">Login as Student</button>
+    </div>
+
+    <p class="error-msg" id="loginError"></p>
+    <p class="login-hint">Default admin: <strong>admin</strong> / <strong>admin@123</strong></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════ ADMIN PANEL ══════════════════════════ -->
+<div id="adminPanel" class="screen">
+  <nav class="topnav">
+    <span class="topnav-brand">📚 Learn Easy Academy</span>
+    <div class="topnav-right">
+      <span class="topnav-user">Admin Panel</span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <a href="#" class="active" data-sec="dashboard" onclick="showAdminSection('dashboard',this)">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="#" data-sec="addStudent" onclick="showAdminSection('addStudent',this)">
+          <span class="nav-icon">➕</span> Add Student
+        </a>
+        <a href="#" data-sec="students" onclick="showAdminSection('students',this)">
+          <span class="nav-icon">👥</span> All Students
+        </a>
+        <a href="#" data-sec="payments" onclick="showAdminSection('payments',this)">
+          <span class="nav-icon">💳</span> Update Payment
+        </a>
+      </nav>
+    </aside>
+    <main class="main-content">
+
+      <!-- Dashboard -->
+      <div class="page-section active" id="dashboardSection">
+        <h2 class="section-title">Dashboard Overview</h2>
+        <div class="stats-grid">
+          <div class="stat-card stat-blue">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value" id="dashTotal">0</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-label">Total Collected</div>
+            <div class="stat-value" id="dashCollected">BDT 0</div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-label">Total Due</div>
+            <div class="stat-value" id="dashDue">BDT 0</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">Recent Payments</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Student ID</th><th>Name</th><th>Paid</th><th>Date</th><th>Status</th></tr>
+              </thead>
+              <tbody id="recentPaymentsBody">
+                <tr><td colspan="5" class="empty-cell">No payments yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Student -->
+      <div class="page-section" id="addStudentSection">
+        <h2 class="section-title">Add New Student</h2>
+        <div class="card">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Student ID</label>
+              <input type="text" id="newStuId" placeholder="e.g. STU004" />
+            </div>
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="newStuName" placeholder="Student full name" />
+            </div>
+            <div class="form-group">
+              <label>Class / Grade</label>
+              <input type="text" id="newStuClass" placeholder="e.g. Class 8" />
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input type="text" id="newStuMobile" placeholder="e.g. 01712345678" />
+            </div>
+            <div class="form-group">
+              <label>Monthly Fee (BDT)</label>
+              <input type="number" id="newStuFee" placeholder="e.g. 2000" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Student Password</label>
+              <input type="text" id="newStuPass" placeholder="Set login password" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-success" onclick="addStudent()">✔ Add Student</button>
+            <button class="btn btn-secondary" onclick="clearAddForm()">Clear</button>
+          </div>
+          <p class="feedback-msg" id="addStudentMsg"></p>
+        </div>
+      </div>
+
+      <!-- All Students -->
+      <div class="page-section" id="studentsSection">
+        <h2 class="section-title">All Students</h2>
+        <div class="card">
+          <div class="table-toolbar">
+            <input type="text" id="stuSearch" placeholder="Search by name or ID…" oninput="filterStudents()" class="search-input" />
+            <button class="btn btn-secondary btn-sm" onclick="loadAllStudents()">↺ Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Name</th><th>Class</th><th>Mobile</th><th>Fee/mo</th><th>Paid</th><th>Due</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="allStudentsBody">
+                <tr><td colspan="9" class="empty-cell">No students yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Update Payment -->
+      <div class="page-section" id="paymentsSection">
+        <h2 class="section-title">Update Payment</h2>
+        <div class="card" style="max-width:520px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Student ID</label>
+              <input type="text" id="payStudentId" placeholder="Enter Student ID" />
+            </div>
+            <div class="form-group">
+              <label>Payment Month</label>
+              <input type="month" id="payMonth" />
+            </div>
+            <div class="form-group">
+              <label>Paid Amount (BDT)</label>
+              <input type="number" id="payAmount" placeholder="Amount paid" min="0" />
+            </div>
+            <div class="form-group">
+              <label>Payment Date</label>
+              <input type="date" id="payDate" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="updatePaymentFromForm()">Save Payment</button>
+          </div>
+          <p class="feedback-msg" id="paymentMsg"></p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════ STUDENT PANEL ══════════════════════════ -->
+<div id="studentPanel" class="screen">
+  <nav class="topnav">
+    <span class="topnav-brand">📚 Learn Easy Academy</span>
+    <div class="topnav-right">
+      <span class="topnav-user" id="stuNavName">Student</span>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <a href="#" class="active" data-sec="stuProfile" onclick="showStudentSection('stuProfile',this)">
+          <span class="nav-icon">👤</span> My Profile
+        </a>
+        <a href="#" data-sec="stuHistory" onclick="showStudentSection('stuHistory',this)">
+          <span class="nav-icon">📋</span> Payment History
+        </a>
+        <a href="#" data-sec="stuSlip" onclick="showStudentSection('stuSlip',this)">
+          <span class="nav-icon">🧾</span> Payment Slip
+        </a>
+      </nav>
+    </aside>
+    <main class="main-content">
+
+      <!-- Profile -->
+      <div class="page-section active" id="stuProfileSection">
+        <h2 class="section-title">My Profile</h2>
+        <div class="stats-grid">
+          <div class="stat-card stat-blue">
+            <div class="stat-label">Monthly Fee</div>
+            <div class="stat-value" id="stuStatFee">—</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-label">Total Paid</div>
+            <div class="stat-value" id="stuStatPaid">—</div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-label">Total Due</div>
+            <div class="stat-value" id="stuStatDue">—</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="profile-header">
+            <div class="avatar" id="stuAvatar">–</div>
+            <div class="profile-info">
+              <h3 id="stuProfileName">–</h3>
+              <p id="stuProfileClass">–</p>
+            </div>
+          </div>
+          <div class="info-row"><span class="info-label">Student ID</span><span class="info-value" id="stuProfileId">–</span></div>
+          <div class="info-row"><span class="info-label">Mobile</span><span class="info-value" id="stuProfileMobile">–</span></div>
+          <div class="info-row"><span class="info-label">Monthly Fee</span><span class="info-value" id="stuProfileFee">–</span></div>
+        </div>
+      </div>
+
+      <!-- Payment History -->
+      <div class="page-section" id="stuHistorySection">
+        <h2 class="section-title">Payment History</h2>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Month</th><th>Fee</th><th>Paid</th><th>Due</th><th>Date</th><th>Status</th></tr>
+              </thead>
+              <tbody id="stuPayHistoryBody">
+                <tr><td colspan="6" class="empty-cell">No payment records</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Slip -->
+      <div class="page-section" id="stuSlipSection">
+        <h2 class="section-title">Payment Slip</h2>
+        <div class="card slip-controls">
+          <div class="form-group">
+            <label>Select Month</label>
+            <input type="month" id="slipMonthPicker" />
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="showSlipPreview()">Preview</button>
+            <button class="btn btn-success" onclick="downloadSlip()">⬇ Download PDF</button>
+          </div>
+        </div>
+
+        <!-- Slip Preview -->
+        <div id="slipContent" class="slip-wrapper" style="display:none;">
+          <div class="slip-header">
+            <div class="slip-logo">📚 Learn Easy Academy</div>
+            <div class="slip-subtitle">Official Payment Receipt</div>
+            <div class="slip-badge-title">PAYMENT SLIP</div>
+          </div>
+
+          <div class="slip-section-label">Student Information</div>
+          <div class="slip-row"><span class="sk">Student Name</span><span class="sv" id="slipName">–</span></div>
+          <div class="slip-row"><span class="sk">Student ID</span><span class="sv" id="slipStudentId">–</span></div>
+          <div class="slip-row"><span class="sk">Class / Grade</span><span class="sv" id="slipClass">–</span></div>
+          <div class="slip-row"><span class="sk">Mobile</span><span class="sv" id="slipMobile">–</span></div>
+
+          <div class="slip-section-label">Payment Details</div>
+          <div class="slip-row"><span class="sk">Payment Month</span><span class="sv" id="slipPayMonth">–</span></div>
+          <div class="slip-row"><span class="sk">Payment Date</span><span class="sv" id="slipPayDate">–</span></div>
+
+          <div class="slip-amount-box">
+            <div class="slip-amount-row"><span>Monthly Fee</span><span id="slipMonthlyFee">–</span></div>
+            <div class="slip-amount-row green"><span>✔ Paid Amount</span><span id="slipPaid">–</span></div>
+            <div class="slip-amount-row red"><span>✖ Due Amount</span><span id="slipDue">–</span></div>
+            <div class="slip-amount-row total"><span>Total Fee</span><span id="slipTotal">–</span></div>
+          </div>
+
+          <div class="slip-footer">
+            <div class="slip-stamp" id="slipStamp">✔ PAID</div>
+            <p>Generated on: <span id="slipGenDate">–</span></p>
+            <p>This is a computer-generated slip. No signature required.</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════ PAYMENT MODAL ══════════════════════════ -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal-box">
+    <div class="modal-title">Update Payment — <span id="modalStuName">–</span></div>
+    <input type="hidden" id="modalStuId" />
+    <div class="form-group">
+      <label>Payment Month</label>
+      <input type="month" id="modalPayMonth" />
+    </div>
+    <div class="form-group">
+      <label>Paid Amount (BDT)</label>
+      <input type="number" id="modalPayAmount" placeholder="Enter amount" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Payment Date</label>
+      <input type="date" id="modalPayDate" />
+    </div>
+    <p class="feedback-msg" id="modalMsg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="submitModalPayment()">Save</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
